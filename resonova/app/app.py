@@ -838,12 +838,7 @@ def build_interface(pipeline_fn=None, for_spaces: bool = False) -> gr.Blocks:
         pipeline_fn = run_resonova_pipeline
         
     with gr.Blocks(
-        css=_load_css(),
         title="Resonova — AI Video Dubbing",
-        theme=gr.themes.Base(
-            primary_hue=gr.themes.colors.orange,
-            font=[gr.themes.GoogleFont("Inter"), "system-ui"],
-        )
     ) as demo:
         
         # ── HERO HEADER ──
