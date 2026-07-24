@@ -84,8 +84,28 @@ def main() -> None:
         logger.warning("PyTorch not installed — cannot check GPU status.")
 
     # ── Launch Gradio ─────────────────────────────────────────────────────
+    import socket
     server_name = os.environ.get("GRADIO_SERVER_NAME", "0.0.0.0")
-    server_port = int(os.environ.get("GRADIO_SERVER_PORT", "7860"))
+    requested_port = int(os.environ.get("GRADIO_SERVER_PORT", "7860"))
+
+    # Auto-detect available port if default port is occupied
+    def _get_free_port(host: str, port: int, attempts: int = 20) -> int:
+        for p in range(port, port + attempts):
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                try:
+                    s.bind((host, p))
+                    return p
+                except OSError:
+                    continue
+        return port
+
+    server_port = _get_free_port(server_name, requested_port)
+    if server_port != requested_port:
+        logger.warning(
+            "Port %d is occupied by an existing process. Auto-binding to port %d instead.",
+            requested_port,
+            server_port,
+        )
 
     logger.info("Starting Gradio server on %s:%d", server_name, server_port)
     logger.info("Open http://localhost:%d in your browser", server_port)
